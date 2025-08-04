@@ -6,6 +6,16 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		A03FA62D2E40878900F4049E /* Zapfino.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A03FA62C2E40878900F4049E /* Zapfino.ttf */; };
+		A09875652E3FFA8500E9C919 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A09875642E3FFA8500E9C919 /* GoogleSignIn */; };
+		A09875672E3FFA8500E9C919 /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = A09875662E3FFA8500E9C919 /* GoogleSignInSwift */; };
+		A09875762E40314900E9C919 /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = A09875752E40314900E9C919 /* FirebaseAuth */; };
+		A098757C2E403B7A00E9C919 /* FirebaseFirestore in Frameworks */ = {isa = PBXBuildFile; productRef = A098757B2E403B7A00E9C919 /* FirebaseFirestore */; };
+		A09875812E4043DE00E9C919 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = A09875802E4043DE00E9C919 /* Supabase */; };
+		A099390C2E3EBC6200355383 /* BigCaslon.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A099390B2E3EBC6200355383 /* BigCaslon.ttf */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		A09938CE2E3EB46200355383 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -24,14 +34,29 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		A03FA62C2E40878900F4049E /* Zapfino.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Zapfino.ttf; sourceTree = "<group>"; };
 		A09938BE2E3EB46000355383 /* retail-assistant.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "retail-assistant.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09938CD2E3EB46200355383 /* retail-assistantTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "retail-assistantTests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09938D72E3EB46200355383 /* retail-assistantUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = "retail-assistantUITests.xctest"; sourceTree = BUILT_PRODUCTS_DIR; };
+		A099390B2E3EBC6200355383 /* BigCaslon.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BigCaslon.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		A099390E2E3EBD6900355383 /* Exceptions for "retail-assistant" folder in "retail-assistant" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = A09938BD2E3EB46000355383 /* retail-assistant */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		A09938C02E3EB46000355383 /* retail-assistant */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				A099390E2E3EBD6900355383 /* Exceptions for "retail-assistant" folder in "retail-assistant" target */,
+			);
 			path = "retail-assistant";
 			sourceTree = "<group>";
 		};
@@ -52,6 +77,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A09875812E4043DE00E9C919 /* Supabase in Frameworks */,
+				A09875652E3FFA8500E9C919 /* GoogleSignIn in Frameworks */,
+				A098757C2E403B7A00E9C919 /* FirebaseFirestore in Frameworks */,
+				A09875762E40314900E9C919 /* FirebaseAuth in Frameworks */,
+				A09875672E3FFA8500E9C919 /* GoogleSignInSwift in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -72,6 +102,13 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A09875632E3FFA8500E9C919 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		A09938B52E3EB46000355383 = {
 			isa = PBXGroup;
 			children = (
@@ -79,6 +116,9 @@
 				A09938D02E3EB46200355383 /* retail-assistantTests */,
 				A09938DA2E3EB46200355383 /* retail-assistantUITests */,
 				A09938BF2E3EB46000355383 /* Products */,
+				A099390B2E3EBC6200355383 /* BigCaslon.ttf */,
+				A03FA62C2E40878900F4049E /* Zapfino.ttf */,
+				A09875632E3FFA8500E9C919 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -112,6 +152,11 @@
 			);
 			name = "retail-assistant";
 			packageProductDependencies = (
+				A09875642E3FFA8500E9C919 /* GoogleSignIn */,
+				A09875662E3FFA8500E9C919 /* GoogleSignInSwift */,
+				A09875752E40314900E9C919 /* FirebaseAuth */,
+				A098757B2E403B7A00E9C919 /* FirebaseFirestore */,
+				A09875802E4043DE00E9C919 /* Supabase */,
 			);
 			productName = "retail-assistant";
 			productReference = A09938BE2E3EB46000355383 /* retail-assistant.app */;
@@ -195,6 +240,11 @@
 			);
 			mainGroup = A09938B52E3EB46000355383;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A09875622E3FFA7600E9C919 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				A09875742E40313300E9C919 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
+				A098757F2E4043D100E9C919 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = A09938BF2E3EB46000355383 /* Products */;
 			projectDirPath = "";
@@ -212,6 +262,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A099390C2E3EBC6200355383 /* BigCaslon.ttf in Resources */,
+				A03FA62D2E40878900F4049E /* Zapfino.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -395,14 +447,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "retail-assistant/retail-assistant.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4BPS75T4MN;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "retail-assistant/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -423,14 +479,18 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = "retail-assistant/retail-assistant.entitlements";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = 4BPS75T4MN;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "retail-assistant/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = "Launch Screen";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -558,6 +618,61 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A09875622E3FFA7600E9C919 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
+		A09875742E40313300E9C919 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/firebase/firebase-ios-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 12.0.0;
+			};
+		};
+		A098757F2E4043D100E9C919 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A09875642E3FFA8500E9C919 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A09875622E3FFA7600E9C919 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		A09875662E3FFA8500E9C919 /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A09875622E3FFA7600E9C919 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
+		A09875752E40314900E9C919 /* FirebaseAuth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A09875742E40313300E9C919 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseAuth;
+		};
+		A098757B2E403B7A00E9C919 /* FirebaseFirestore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A09875742E40313300E9C919 /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
+			productName = FirebaseFirestore;
+		};
+		A09875802E4043DE00E9C919 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A098757F2E4043D100E9C919 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = A09938B62E3EB46000355383 /* Project object */;
 }

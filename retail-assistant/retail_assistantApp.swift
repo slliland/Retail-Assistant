@@ -7,26 +7,58 @@
 
 import SwiftUI
 import SwiftData
+import UIKit
+import GoogleSignIn
 
 @main
 struct retail_assistantApp: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    @State private var showDrawer = false
+    @StateObject private var authManager = AuthenticationManager()
 
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
+    // SwiftData container (unchanged)
+    var sharedModelContainer: ModelContainer = {
+        let schema = Schema([ Item.self, User.self ])
+        let config = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+        return try! ModelContainer(for: schema, configurations: [config])
     }()
 
-    var body: some Scene {
-        WindowGroup {
-            ContentView()
-        }
-        .modelContainer(sharedModelContainer)
+    init() {
+        // Google Sign-In config
+        let clientID = "160973661415-nio3khfli2dgim640ee2mqsjhe5lmcod.apps.googleusercontent.com"
+        GIDSignIn.sharedInstance.configuration = GIDConfiguration(clientID: clientID)
+
+        // NAV BAR APPEARANCE: use Zapfino for inline titles
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithOpaqueBackground()
+        appearance.backgroundColor = .systemBackground
+        appearance.titleTextAttributes = [
+            .font: UIFont(name: "Zapfino", size: 20)!,
+            .foregroundColor: UIColor.label
+        ]
+        appearance.largeTitleTextAttributes = [
+            .font: UIFont(name: "Zapfino", size: 34)!,
+            .foregroundColor: UIColor.label
+        ]
+
+        UINavigationBar.appearance().standardAppearance = appearance
+        UINavigationBar.appearance().scrollEdgeAppearance = appearance
+        UINavigationBar.appearance().compactAppearance = appearance
     }
-}
+
+    var body: some Scene {
+          WindowGroup {
+              ContentView(isDrawerOpen: $showDrawer)
+                  .environmentObject(authManager)
+                  .modelContainer(sharedModelContainer)
+                  .accentColor(Color("AccentColor"))
+                  .onOpenURL { url in
+                      Task {
+                          // 1) Complete the OAuth handshake
+                          if let session = try? await supabase.auth.session(from: url) {
+                              authManager.updateSession(session)
+                          }
+                      }
+                  }
+          }
+      }
+  }

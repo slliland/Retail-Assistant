@@ -2,60 +2,71 @@
 //  ContentView.swift
 //  retail-assistant
 //
-//  Created by Yujian Song on 8/2/25.
+//  Created by Yujian Song on 8/3/25.
 //
 
 import SwiftUI
-import SwiftData
 
 struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+    // Drawer open/closed
+    @Binding var isDrawerOpen: Bool
+
+    // Conversation history for the sidebar
+    @State private var conversations: [Conversation] = [
+        Conversation(title: "New chat")
+    ]
+    @State private var selection: Conversation.ID? = nil
+
+    // ← Use the shared AuthManager, not a new one
+    @EnvironmentObject private var authManager: AuthenticationManager
 
     var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
+        Group {
+            if authManager.googleUser != nil || authManager.supabaseSession != nil {
+                // --- USER IS SIGNED IN ---
+                DrawerContainer(
+                    isOpen: $isDrawerOpen,
+                    drawerWidthRatio: 0.78,
+                    dimOpacity: 0.35
+                ) {
+                    // Main content
+                    RootTabs(
+                        showDrawer: $isDrawerOpen,
+                        conversations: $conversations,
+                        selection: $selection
+                    )
+                    .environmentObject(authManager)
+                } drawer: {
+                    // Sidebar content
+                    NavigationStack {
+                        HistorySidebar(
+                            conversations: $conversations,
+                            selection: $selection
+                        )
+                        .toolbar {
+                            ToolbarItem(placement: .topBarLeading) {
+                                Button {
+                                    withAnimation { isDrawerOpen = false }
+                                } label: {
+                                    Image(systemName: "xmark")
+                                }
+                                .tint(.white)
+                            }
+                        }
                     }
                 }
-                .onDelete(perform: deleteItems)
-            }
-            .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    EditButton()
-                }
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
-    }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
+            } else {
+                // --- USER IS NOT SIGNED IN ---
+                WelcomeView()
+                    .environmentObject(authManager)
             }
         }
     }
 }
 
-#Preview {
-    ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
+struct ContentView_Previews: PreviewProvider {
+    static var previews: some View {
+        ContentView(isDrawerOpen: .constant(false))
+            .environmentObject(AuthenticationManager())
+    }
 }
