@@ -28,7 +28,8 @@ Retail Assistant is an AI-powered assistant designed to help retail teams analyz
 
 
 ## Demo 
-[![▶️ Watch the Demo Video]([demo-thumbnail.png](https://drive.google.com/file/d/1DH2NtXQLr2g_ExZwjDPAIejQBLJwXHeq/view?usp=sharing))](https://drive.google.com/file/d/1zBj5k7k5v6nca9JTUAJ5Hq74pOPqyvRE/view?usp=sharing)
+[![▶️ Watch the Demo Video](https://i.imgur.com/rrdZMJT.png)](https://drive.google.com/file/d/1zBj5k7k5v6nca9JTUAJ5Hq74pOPqyvRE/view?usp=sharing)
+
 
 ## RAG Data
 
