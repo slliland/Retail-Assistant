@@ -14,6 +14,7 @@ import GoogleSignIn
 struct retail_assistantApp: App {
     @State private var showDrawer = false
     @StateObject private var authManager = AuthenticationManager()
+    @StateObject private var appState = AppState()
 
     // SwiftData container (unchanged)
     var sharedModelContainer: ModelContainer = {
@@ -46,19 +47,20 @@ struct retail_assistantApp: App {
     }
 
     var body: some Scene {
-          WindowGroup {
-              ContentView(isDrawerOpen: $showDrawer)
-                  .environmentObject(authManager)
-                  .modelContainer(sharedModelContainer)
-                  .accentColor(Color("AccentColor"))
-                  .onOpenURL { url in
-                      Task {
-                          // 1) Complete the OAuth handshake
-                          if let session = try? await supabase.auth.session(from: url) {
-                              authManager.updateSession(session)
-                          }
+      WindowGroup {
+          ContentView(isDrawerOpen: $showDrawer)
+              .environmentObject(authManager)
+              .environmentObject(appState)
+              .modelContainer(sharedModelContainer)
+              .accentColor(Color("AccentColor"))
+              .onOpenURL { url in
+                  Task {
+                      // 1) Complete the OAuth handshake
+                      if let session = try? await supabase.auth.session(from: url) {
+                          authManager.updateSession(session)
                       }
                   }
+              }
           }
       }
   }

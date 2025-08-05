@@ -12,11 +12,9 @@ import CoreLocation
 class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
     private let manager = CLLocationManager()
     @Published var placemark: CLPlacemark?
-    @Published var authorizationStatus: CLAuthorizationStatus
     @Published var isLoading = false
 
     override init() {
-        self.authorizationStatus = manager.authorizationStatus
         super.init()
         manager.delegate = self
     }
@@ -29,19 +27,15 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         case .authorizedWhenInUse, .authorizedAlways:
             manager.requestLocation()
         default:
-            // if denied/restricted, immediately stop loading
             isLoading = false
         }
     }
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        authorizationStatus = manager.authorizationStatus
-        switch authorizationStatus {
+        switch manager.authorizationStatus {
         case .authorizedWhenInUse, .authorizedAlways:
-            // now that we have permission, actually request a location
             manager.requestLocation()
         case .denied, .restricted:
-            // user said no—stop spinner
             isLoading = false
         default:
             break
@@ -53,7 +47,9 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
         isLoading = false
         guard let loc = locations.first else { return }
         CLGeocoder().reverseGeocodeLocation(loc) { places, _ in
-            self.placemark = places?.first
+            if let place = places?.first {
+                self.placemark = place
+            }
         }
     }
 
@@ -64,6 +60,7 @@ class LocationManager: NSObject, ObservableObject, CLLocationManagerDelegate {
 
 struct LocationView: View {
     @EnvironmentObject private var locationManager: LocationManager
+    @EnvironmentObject private var appState: AppState
 
     private var flagEmoji: String {
         guard let code = locationManager.placemark?.isoCountryCode else { return "🏳️" }
@@ -75,24 +72,26 @@ struct LocationView: View {
             .joined()
     }
 
-    private var locationText: String {
-        if let place = locationManager.placemark {
-            return "\(place.locality ?? "Unknown"), \(place.country ?? "")"
-        }
-        return "Unknown"
-    }
-
     var body: some View {
         HStack {
             Text(flagEmoji)
                 .font(.title2)
-            Text(locationText)
+
+            Text(appState.placemarkText)
                 .foregroundColor(.primary)
+
             Spacer()
+
             if locationManager.isLoading {
-                ProgressView()
-                    .controlSize(.small)
-            } else {
+                LoadingDotsView()
+                    .frame(width: 20, height: 20)
+            }
+            else if appState.didUpdateLocation {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.title2)
+                    .foregroundColor(.green)
+            }
+            else {
                 Button("Update") {
                     locationManager.requestLocation()
                 }
@@ -105,6 +104,7 @@ struct LocationView: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(.ultraThinMaterial)
+
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .fill(
                         LinearGradient(
@@ -114,19 +114,30 @@ struct LocationView: View {
                         )
                     )
                     .blendMode(.overlay)
+
                 RoundedRectangle(cornerRadius: 20, style: .continuous)
                     .stroke(Color.white.opacity(0.2), lineWidth: 1)
             }
         )
         .shadow(color: Color.black.opacity(0.1), radius: 5, x: 0, y: 2)
+        // Listen for new placemark and push into AppState
+        .onChange(of: locationManager.placemark) { place in
+            if let place = place {
+                let text = "\(place.locality ?? "Unknown"), \(place.country ?? "")"
+                appState.updatePlacemark(to: text)
+            }
+        }
     }
 }
 
+#if DEBUG
 struct LocationView_Previews: PreviewProvider {
     static var previews: some View {
         LocationView()
             .environmentObject(LocationManager())
+            .environmentObject(AppState())
             .previewLayout(.sizeThatFits)
             .padding()
     }
 }
+#endif

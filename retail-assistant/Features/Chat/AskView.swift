@@ -3,25 +3,46 @@
 //  retail-assistant
 //
 //  Created by Yujian Song on 8/2/25.
+//  Updated: intro runs once; added debug logging.
 //
 
 import SwiftUI
 
 struct AskView: View {
+    @EnvironmentObject private var appState: AppState
     @Binding var conversation: Conversation
     @AppStorage("apiBaseURL") private var apiBaseURLString = "http://localhost:8000"
     private var api: APIClient {
         APIClient(baseURL: URL(string: apiBaseURLString)!)
     }
 
-    @State private var messages: [ChatMessage] = [
-        .init(role: .assistant, text: "Hi! Ask me about retail sales, trends, and drivers.")
-    ]
+    @State private var messages: [ChatMessage] = []
     @State private var input = ""
     @State private var isSending = false
 
     var body: some View {
         VStack(spacing: 0) {
+            // Animated intro bubble — only if they’ve never seen it
+            if appState.showAskIntro {
+                ChatBubbleRow(
+                    message: .init(role: .assistant,
+                                   text: "Hi! Ask me about retail sales, trends, and drivers.")
+                )
+                .padding(.vertical, 8)
+                .onAppear {
+                    print("[Debug] Intro bubble appeared.")
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                        print("[Debug] Intro animation complete; marking seen.")
+                        appState.markAskIntroSeen()
+                        messages = [
+                            .init(role: .assistant,
+                                  text: "Hi! Ask me about retail sales, trends, and drivers.")
+                        ]
+                        print("[Debug] Seeded static message; messages:", messages)
+                    }
+                }
+            }
+
             ScrollViewReader { proxy in
                 ScrollView {
                     LazyVStack(spacing: 10) {
@@ -45,7 +66,6 @@ struct AskView: View {
             }
         }
         .toolbar {
-            // Styled title only
             ToolbarItem(placement: .principal) {
                 Text(conversation.title)
                     .chatText(.title)
@@ -53,18 +73,28 @@ struct AskView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .onAppear {
+            print("[Debug] AskView onAppear. showAskIntro=\(appState.showAskIntro), messages.isEmpty=\(messages.isEmpty)")
+            if !appState.showAskIntro && messages.isEmpty {
+                messages = [
+                    .init(role: .assistant,
+                          text: "Hi! Ask me about retail sales, trends, and drivers.")
+                ]
+                print("[Debug] Seeded static message onAppear; messages:", messages)
+            }
+        }
     }
 
     private func send() async {
         let question = input.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !question.isEmpty, !isSending else { return }
         isSending = true
+        print("[Debug] send() started with question:", question)
 
-        // 1) append user message
         messages.append(.init(role: .user, text: question))
         input = ""
 
-        // 2) first‐question summary updates title
+        // first-user-message → update title
         let userCount = messages.filter { $0.role == .user }.count
         if userCount == 1 && conversation.title == "New chat" {
             Task {
@@ -72,18 +102,23 @@ struct AskView: View {
                     let resp = try await api.summarize(text: question)
                     await MainActor.run {
                         conversation.title = resp.summary
+                        print("[Debug] Conversation title updated:", resp.summary)
                     }
                 } catch {
-                    print("⚠️ Summarize failed:", error)
+                    print("[Debug] Summarize failed:", error)
                 }
             }
         }
 
-        // 3) placeholder while loading
-        let placeholder = ChatMessage(role: .assistant, text: "…")
+        // placeholder for loading indicator
+        let placeholder = ChatMessage(
+            role: .assistant,
+            text: "",
+            sources: [],
+            isLoading: true
+        )
         messages.append(placeholder)
 
-        // 4) fetch answer
         do {
             let response = try await api.ask(question: question, k: 6)
             if let idx = messages.firstIndex(where: { $0.id == placeholder.id }) {
@@ -92,18 +127,23 @@ struct AskView: View {
                     text: response.answer,
                     sources: response.sources
                 )
+                print("[Debug] Received answer; updated messages at index \(idx).")
             }
         } catch {
             if let idx = messages.firstIndex(where: { $0.id == placeholder.id }) {
-                messages[idx] = .init(role: .assistant, text: "Error: \(error.localizedDescription)")
+                messages[idx] = .init(
+                    role: .assistant,
+                    text: "Error: \(error.localizedDescription)"
+                )
+                print("[Debug] ask(...) failed; set error message at index \(idx):", error)
             }
         }
 
         isSending = false
+        print("[Debug] send() completed.")
     }
 }
 
-/// The bottom input bar stays the same except placeholder uses chatText style.
 private struct ChatInputBar: View {
     @Binding var text: String
     var isSending: Bool
@@ -127,7 +167,7 @@ private struct ChatInputBar: View {
                     )
                     .focused($focused)
                     .submitLabel(.send)
-                    .onSubmit { Task { await send() } }
+                    .onSubmit { Task { print("[Debug] TextEditor submit"); await send() } }
 
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text("Ask about sales, trends…")
@@ -140,10 +180,14 @@ private struct ChatInputBar: View {
             }
 
             Button {
-                Task { await send() }
+                Task {
+                    print("[Debug] Send button tapped")
+                    await send()
+                }
             } label: {
                 if isSending {
-                    ProgressView().padding(.horizontal, 6)
+                    LoadingDotsView()
+                        .frame(width: 20, height: 20)
                 } else {
                     Image(systemName: "paperplane.fill")
                         .font(.system(size: 17, weight: .semibold))
@@ -161,14 +205,3 @@ private struct ChatInputBar: View {
         .tint(Color("AccentColor"))
     }
 }
-
-#if DEBUG
-struct AskView_Previews: PreviewProvider {
-    @State static private var convo = Conversation(title: "Preview Chat")
-    static var previews: some View {
-        NavigationStack {
-            AskView(conversation: $convo)
-        }
-    }
-}
-#endif
